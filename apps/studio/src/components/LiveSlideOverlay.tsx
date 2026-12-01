@@ -135,7 +135,7 @@ export function LiveSlideOverlay({ slide, responseCount, frequencyWords, ideas, 
                 style={{ transform: `rotate(${((index * 17) % 9) - 4}deg)` }}
                 title={`${count}× genannt`}
               >
-                {word}
+                <span>{word}</span><small>×{count}</small>
               </span>
             ))}
           </div>

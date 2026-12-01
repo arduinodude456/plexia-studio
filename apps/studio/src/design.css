@@ -140,3 +140,67 @@ html:root:root:root .editor-shell .element-dock {
   .live-slide-response-answers,
   .live-slide-response-options { inset: 39% 3% 3%; }
 }
+
+/* ---------- Readable live wordcloud and mindmap ---------- */
+.live-wordcloud-canvas {
+  align-content: center;
+  gap: clamp(5px, .8vw, 12px);
+  overflow: auto;
+  padding: clamp(12px, 2vw, 28px);
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #5638bd);
+}
+.live-wordcloud-word {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  max-width: min(42%, 300px);
+  padding: clamp(4px, .5vw, 8px) clamp(7px, .8vw, 13px);
+  border: 1px solid color-mix(in srgb, var(--purple, #5638bd) 22%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--purple, #5638bd) 8%, var(--surface, #fff));
+  text-align: center;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.1;
+}
+.live-wordcloud-word > span { overflow-wrap: anywhere; }
+.live-wordcloud-word small {
+  flex: 0 0 auto;
+  color: var(--muted, #352376);
+  font-size: .42em;
+  font-weight: 700;
+  opacity: .8;
+}
+.live-mindmap-canvas {
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(8px, 1.3vw, 18px);
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #5638bd);
+  isolation: isolate;
+}
+.live-mindmap-canvas > span { display: contents; }
+.live-mindmap-branch { opacity: .55; pointer-events: none; }
+.live-mindmap-node,
+.live-mindmap-centre {
+  max-width: 25%;
+  min-width: 0;
+  height: auto;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.2;
+  text-overflow: clip;
+  hyphens: auto;
+}
+.live-mindmap-centre {
+  max-width: 30%;
+  min-width: 18%;
+}
+@media (max-width: 600px) {
+  .live-wordcloud-word { max-width: 47%; }
+  .live-mindmap-node { max-width: 29%; font-size: clamp(7px, 1.7vw, 11px); }
+  .live-mindmap-centre { max-width: 34%; }
+}
