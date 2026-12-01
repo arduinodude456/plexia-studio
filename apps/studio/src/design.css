@@ -1,0 +1,443 @@
+/* ==========================================================================
+   PLEXIA Design System v2 – Studio
+   Wird zuletzt geladen und ersetzt die frühere, flächig-violette Optik durch
+   ein ruhiges, modernes Oberflächensystem (Tokens, Elevation, Hell/Dunkel).
+   ========================================================================== */
+
+html:root {
+  --font-sans: "Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Manrope", "Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --a-red: #e2455f;
+  --a-blue: #2f6fe4;
+  --a-amber: #f5a524;
+  --a-green: #1fa971;
+  font-family: var(--font-sans);
+}
+
+html:root:not([data-theme="dark"]) {
+  color-scheme: light;
+  --bg: #f4f3fb;
+  --surface: #ffffff;
+  --surface-2: #faf9ff;
+  --soft: #efecff;
+  --ink: #1b1740;
+  --muted: #5f5c80;
+  --line: #e3e0f1;
+  --line-strong: #cfcae6;
+  --purple: #5b3fd6;
+  --purple-dark: #3b27a5;
+  --purple-soft: #ece8ff;
+  --accent: #ffb93b;
+  --cyan: #0fa5b5;
+  --mint: #1fa971;
+  --rose: #e2455f;
+  --shadow: 0 1px 2px rgba(27, 23, 64, .06), 0 8px 24px rgba(27, 23, 64, .07);
+  --shadow-lg: 0 2px 6px rgba(27, 23, 64, .08), 0 24px 60px rgba(27, 23, 64, .16);
+  --on-primary: #fff;
+  --focus: #5b3fd6;
+}
+
+html:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e0c1f;
+  --surface: #17142e;
+  --surface-2: #1e1a3b;
+  --soft: #272150;
+  --ink: #f2f0ff;
+  --muted: #aaa6cf;
+  --line: #2c2756;
+  --line-strong: #3d3777;
+  --purple: #9a85ff;
+  --purple-dark: #c4b8ff;
+  --purple-soft: #29225a;
+  --accent: #ffc65c;
+  --cyan: #3fd0df;
+  --mint: #3fd9a0;
+  --rose: #ff7a92;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 10px 30px rgba(0, 0, 0, .35);
+  --shadow-lg: 0 2px 6px rgba(0, 0, 0, .4), 0 28px 70px rgba(0, 0, 0, .55);
+  --on-primary: #14102e;
+  --focus: #b7a8ff;
+}
+
+html:root body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+html:root h1, html:root h2, html:root h3, html:root h4 { font-family: var(--font-display); color: var(--ink); letter-spacing: -.02em; }
+html:root p, html:root small, html:root span, html:root label, html:root legend { font-family: inherit; }
+html:root .muted { color: var(--muted); }
+
+/* ---------- Fokus & Bewegung ---------- */
+html:root :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { html:root * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ---------- Kopfzeile ---------- */
+html:root .app-frame { background: var(--bg); }
+html:root .app-header {
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  border: 0; border-bottom: 1px solid var(--line); box-shadow: none; gap: 28px;
+}
+html:root .brand-symbol {
+  background: linear-gradient(135deg, #7b5cff, #4527c8); color: #fff; border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(91, 63, 214, .35);
+}
+html:root .brand-word { font-family: var(--font-display); color: var(--ink); letter-spacing: .08em; }
+html:root .brand-word small { color: var(--muted); }
+html:root .app-nav { align-items: center; }
+html:root .nav-link { color: var(--muted); border: 0; border-radius: 10px; height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; font-weight: 600; transition: background .15s, color .15s; }
+html:root .nav-link:hover { background: var(--soft); color: var(--ink); }
+html:root .nav-link.active { color: var(--purple); background: var(--purple-soft); box-shadow: none; }
+html:root .nav-link.active::after { display: none; }
+html:root .workspace-status, html:root .local-chip {
+  color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 12px;
+}
+html:root .user-chip { color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; }
+html:root .user-avatar { background: var(--purple-soft); color: var(--purple); }
+
+/* ---------- Buttons ---------- */
+html:root .button, html:root .icon-button {
+  border-radius: 12px; font-weight: 700; letter-spacing: 0; box-shadow: none;
+  transition: transform .15s var(--ease), background .15s, border-color .15s, box-shadow .15s;
+}
+html:root .button.primary {
+  background: linear-gradient(180deg, #6a4cf0, #5236d0); color: #fff; border: 1px solid #4a2fc4;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 6px 16px rgba(91, 63, 214, .32);
+}
+html:root .button.primary:hover { transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 10px 22px rgba(91, 63, 214, .4); }
+html:root .button.primary:active { transform: translateY(0); }
+html:root[data-theme="dark"] .button.primary { background: linear-gradient(180deg, #a290ff, #8570f5); color: #130e33; border-color: #a290ff; }
+html:root .button.secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); }
+html:root .button.secondary:hover { background: var(--soft); border-color: var(--purple); }
+html:root .icon-button { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+html:root .icon-button:hover { background: var(--soft); border-color: var(--line-strong); }
+html:root .button:disabled, html:root .icon-button:disabled { opacity: .5; }
+
+/* ---------- Formulare ---------- */
+html:root input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]), html:root textarea, html:root select {
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 10px;
+  transition: border-color .15s, box-shadow .15s;
+}
+html:root input::placeholder, html:root textarea::placeholder { color: var(--muted); opacity: .75; }
+html:root input:not([type="checkbox"]):not([type="radio"]):focus, html:root textarea:focus, html:root select:focus {
+  outline: none; border-color: var(--purple); box-shadow: 0 0 0 4px color-mix(in srgb, var(--purple) 22%, transparent);
+}
+html:root input[type="checkbox"], html:root input[type="radio"] { accent-color: var(--purple); }
+html:root .prop-label, html:root .check-row { color: var(--ink); }
+html:root fieldset { border-color: var(--line); border-radius: var(--radius); }
+html:root legend { color: var(--ink); }
+
+/* ---------- Dashboard ---------- */
+html:root .dashboard-page, html:root .settings-page { max-width: 1280px; padding-top: 36px; }
+html:root .welcome-row {
+  position: relative; overflow: hidden; border: 0; border-radius: var(--radius-lg); padding: 36px 40px; min-height: 0;
+  background:
+    radial-gradient(600px 260px at 88% -20%, rgba(255, 185, 59, .35), transparent 60%),
+    radial-gradient(520px 300px at 10% 120%, rgba(15, 165, 181, .35), transparent 60%),
+    linear-gradient(135deg, #5a3fd8 0%, #3b24a8 100%);
+  box-shadow: var(--shadow-lg);
+}
+html:root .welcome-row::after { border: 1px solid rgba(255, 255, 255, .16); box-shadow: none; }
+html:root .welcome-row h1, html:root .welcome-row .muted { color: #fff; }
+html:root .welcome-row .muted { opacity: .86; }
+html:root .welcome-row .eyebrow { color: #ffd27a; letter-spacing: .14em; }
+html:root .welcome-row .wave { background: rgba(255, 255, 255, .18); color: #ffe29a; }
+html:root .welcome-row > .button, html:root .welcome-row .button.primary {
+  background: #fff; color: #3b24a8; border: 0; box-shadow: 0 10px 24px rgba(10, 5, 50, .35);
+}
+html:root .dash-stats { display: flex; flex-wrap: wrap; gap: 14px; }
+html:root .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); width: auto; min-width: 210px; padding: 0 20px 0 16px; }
+html:root .stat-card strong { color: var(--ink); font-family: var(--font-display); }
+html:root .stat-card span:not(.stat-icon) { color: var(--muted); }
+html:root .stat-icon { border-radius: 12px; }
+html:root .stat-icon.purple { background: var(--purple-soft); color: var(--purple); }
+html:root .stat-icon.cyan { background: color-mix(in srgb, var(--cyan) 16%, transparent); color: var(--cyan); }
+html:root .stat-icon.mint, html:root .stat-icon.rose { background: color-mix(in srgb, var(--mint) 16%, transparent); color: var(--mint); }
+html:root .stat-note { color: var(--muted); }
+html:root .section-heading h2 { color: var(--ink); }
+html:root .search-box { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; color: var(--muted); }
+html:root .search-box input { border: 0 !important; box-shadow: none !important; background: transparent !important; outline: none; }
+html:root .search-box:focus-within { border-color: var(--purple); box-shadow: 0 0 0 4px color-mix(in srgb, var(--purple) 20%, transparent); }
+
+html:root .presentation-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s;
+}
+html:root .presentation-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--line-strong); }
+html:root .card-art { background-size: cover; border: 0; }
+html:root .art-0 { background: linear-gradient(135deg, #7b5cff, #3f2bb0); }
+html:root .art-1 { background: linear-gradient(135deg, #14b8c9, #0b6f93); }
+html:root .art-2 { background: linear-gradient(135deg, #ff8a5b, #d6416b); }
+html:root .art-3 { background: linear-gradient(135deg, #ffc247, #e0841f); }
+html:root .art-orbit { border-color: rgba(255, 255, 255, .28); }
+html:root .mini-slide { background: rgba(255, 255, 255, .96); border-radius: 12px; box-shadow: 0 14px 30px rgba(10, 5, 50, .28); }
+html:root .mini-title { color: #1b1740; font-family: var(--font-display); }
+html:root .mini-bar { background: #5b3fd6; }
+html:root .mini-line { background: #e3e0f1; }
+html:root .slide-count { background: rgba(10, 5, 50, .55); color: #fff; border: 0; backdrop-filter: blur(6px); }
+html:root .card-title { color: var(--ink); font-family: var(--font-display); }
+html:root .card-description, html:root .card-meta { color: var(--muted); }
+html:root .empty-state { background: var(--surface); border: 2px dashed var(--line-strong); border-radius: var(--radius-lg); color: var(--ink); }
+html:root .empty-icon { background: var(--purple-soft); color: var(--purple); border-radius: 16px; }
+html:root .import-hint { color: var(--muted); }
+html:root .import-hint svg { color: var(--purple); }
+html:root .settings-card, html:root .auth-card, html:root .join-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow); color: var(--ink); }
+html:root .more-menu, html:root .card-menu { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg); }
+html:root .more-menu button, html:root .card-menu button { color: var(--ink); }
+html:root .more-menu button:hover, html:root .card-menu button:hover { background: var(--soft); }
+
+html:root .app-footer { border-color: var(--line); color: var(--muted); }
+
+/* ---------- Editor: Rahmen & Layout ---------- */
+html:root:has(.editor-shell) .app-footer, html:root:has(.editor-shell) .app-header { display: none; }
+html:root:has(.editor-shell) .app-frame { padding-top: 0; }
+html:root:has(.editor-shell), html:root:has(.editor-shell) body { overflow: hidden; }
+html:root:root:root .editor-shell {
+  --editor-purple: var(--purple); --editor-ink: var(--ink); --editor-muted: var(--muted); --editor-line: var(--line);
+  height: 100vh; min-height: 0; background: var(--bg); color: var(--ink); position: relative;
+}
+html:root:root:root .editor-shell .editor-topbar { background: var(--surface); border: 0; border-bottom: 1px solid var(--line); box-shadow: none; }
+html:root:root:root .editor-shell .editor-body { min-height: 0; background: var(--bg); grid-template-columns: 224px minmax(0, 1fr) 300px; }
+html:root:root:root .editor-shell .editor-body.has-ai { grid-template-columns: 224px minmax(0, 1fr) 320px 300px; }
+html:root:root:root .editor-shell .slide-rail, html:root:root:root .editor-shell .inspector { background: var(--surface); border-color: var(--line); min-height: 0; }
+html:root:root:root .editor-shell .slide-list, html:root:root:root .editor-shell .inspector-content { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+html:root:root:root .editor-shell .canvas-workspace { background: var(--bg); min-height: 0; }
+html:root:root:root .editor-shell .workspace-top { background: var(--surface); border-color: var(--line); }
+html:root:root:root .editor-shell .stage-scroll {
+  padding: 24px 28px; background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--line-strong) 70%, transparent) 1px, transparent 0) 0 0 / 22px 22px;
+}
+html:root:root:root .editor-shell .stage-shell { width: min(100%, calc((100vh - 66px - 58px - 51px - 76px) * 16 / 9), 1040px); }
+html:root:root:root .editor-shell .stage-shell .slide-stage { border-radius: 10px; box-shadow: var(--shadow-lg); outline: 1px solid var(--line); }
+html:root:root:root .editor-shell .stage-caption { color: var(--muted); }
+html:root:root:root .editor-shell .element-dock { background: var(--surface); border-color: var(--line); }
+html:root .element-dock > span { color: var(--muted); }
+html:root .element-dock button { color: var(--ink); border-radius: 10px; font-weight: 600; }
+html:root .element-dock button:hover { background: var(--purple-soft); color: var(--purple); }
+html:root .element-dock button svg { color: var(--purple); }
+
+html:root:root:root .editor-shell .doc-title-input { background: transparent; border: 1px solid transparent; font-family: var(--font-display); font-weight: 800; font-size: 16px; border-radius: 8px; }
+html:root:root:root .editor-shell .doc-title-input:hover { border-color: var(--line); }
+html:root:root:root .editor-shell .back-button { color: var(--muted); background: transparent; border: 0; font-weight: 600; border-radius: 10px; }
+html:root:root:root .editor-shell .back-button:hover { background: var(--soft); color: var(--ink); }
+html:root .save-indicator { color: var(--muted); }
+html:root .save-indicator.is-saved i { background: var(--mint); }
+html:root .save-indicator.is-saving i { background: var(--accent); }
+html:root .save-indicator.is-error i { background: var(--rose); }
+
+/* Folienleiste */
+html:root .slide-thumb { background: transparent; border: 0; border-radius: 12px; padding: 6px; transition: background .15s; }
+html:root .slide-thumb:hover { background: var(--soft); }
+html:root .slide-thumb.active { background: var(--purple-soft); }
+html:root .slide-thumb .thumb-canvas { border: 2px solid transparent; border-radius: 8px; box-shadow: 0 2px 8px rgba(27, 23, 64, .14); }
+html:root .slide-thumb.active .thumb-canvas { border-color: var(--purple); }
+html:root .slide-thumb .thumb-title, html:root .slide-thumb .thumb-sub { color: #1b1740; }
+html:root .slide-thumb .thumb-name { color: var(--ink); font-weight: 700; }
+html:root .slide-thumb .thumb-name b { color: var(--purple); }
+html:root .slide-thumb .thumb-sub { opacity: .7; }
+html:root .rail-head strong, html:root .inspector-heading strong { color: var(--ink); font-family: var(--font-display); font-size: 13px; }
+html:root .rail-head span, html:root .inspector-heading small, html:root .editor-section-title small { color: var(--muted); }
+html:root .add-slide-rail { border: 2px dashed var(--line-strong); color: var(--purple); background: transparent; border-radius: 12px; font-weight: 700; }
+html:root .add-slide-rail:hover { background: var(--purple-soft); border-color: var(--purple); }
+html:root .breadcrumb { color: var(--muted); }
+html:root .breadcrumb strong { color: var(--ink); }
+html:root .editor-section-title { color: var(--ink); font-family: var(--font-display); }
+html:root .inspector-divider { background: var(--line); }
+html:root .property-tag { background: var(--purple-soft); color: var(--purple); border-radius: 999px; }
+html:root .editor-action-grid button, html:root .quick-add-grid button { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; font-weight: 600; }
+html:root .editor-action-grid button:hover:not(:disabled), html:root .quick-add-grid button:hover { background: var(--purple-soft); border-color: var(--purple); color: var(--purple); }
+html:root .editor-hint { color: var(--muted); }
+
+/* Mitteilungen im Editor */
+html:root:root:root .editor-shell .editor-quiz-status {
+  position: absolute; z-index: 40; left: 240px; right: auto; bottom: 66px; max-width: 520px; padding: 14px 16px;
+  color: #6b4306; background: #fff6e0; border: 1px solid #f0cf86; border-radius: 14px; box-shadow: var(--shadow-lg);
+}
+html:root[data-theme="dark"] .editor-shell .editor-quiz-status { color: #ffe3a6; background: #3a2c0d; border-color: #7c5a12; }
+html:root:root:root .editor-shell .editor-quiz-status button { background: var(--purple); color: var(--on-primary); border-radius: 9px; }
+html:root:root:root .editor-shell .editor-notice { position: absolute; bottom: 74px; background: #1b1740; color: #fff; border-radius: 12px; box-shadow: var(--shadow-lg); padding: 12px 16px; font-size: 13px; }
+html:root:root:root .editor-shell .session-warning { background: #fff6e0; color: #6b4306; border-bottom: 1px solid #f0cf86; }
+html:root[data-theme="dark"] .editor-shell .session-warning { background: #3a2c0d; color: #ffe3a6; border-color: #7c5a12; }
+
+/* Dialoge */
+html:root .editor-dialog-backdrop { background: rgba(14, 10, 40, .55); backdrop-filter: blur(6px); }
+html:root .editor-dialog { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow-lg); }
+html:root .editor-dialog header { border-color: var(--line); }
+html:root .editor-dialog-eyebrow { color: var(--purple); }
+
+/* Folien-Bühne */
+html:root .stage-empty { color: #1b1740; }
+html:root .stage-empty-mark { color: var(--purple); }
+html:root .slide-content-prompt { color: #1b1740; }
+html:root .slide-content-type { color: #5b3fd6; }
+html:root .slide-content-input-placeholder { background: rgba(91, 63, 214, .06); color: #5f5c80; border: 2px dashed rgba(91, 63, 214, .35); border-radius: 12px; }
+
+/* Quiz-Antworten im Kahoot-Stil: Form + Farbe, nicht nur Farbe */
+html:root .kahoot-preview-options { gap: 10px; }
+html:root .slide-content-option.kahoot-preview-option { border: 0; border-radius: 12px; color: #fff; box-shadow: 0 4px 0 rgba(0, 0, 0, .18); }
+html:root .slide-content-option.kahoot-preview-option span { color: #fff; font-weight: 700; }
+html:root .slide-content-option.kahoot-preview-option b { background: rgba(255, 255, 255, .22); border: 0; color: #fff; border-radius: 8px; }
+html:root .slide-content-option.kahoot-preview-option:nth-child(4n + 1) { background: var(--a-red); }
+html:root .slide-content-option.kahoot-preview-option:nth-child(4n + 2) { background: var(--a-blue); }
+html:root .slide-content-option.kahoot-preview-option:nth-child(4n + 3) { background: var(--a-amber); }
+html:root .slide-content-option.kahoot-preview-option:nth-child(4n + 4) { background: var(--a-green); }
+html:root .slide-content-option.kahoot-preview-option:nth-child(4n + 3) span, html:root .slide-content-option.kahoot-preview-option:nth-child(4n + 3) b { color: #2b1c00; }
+html:root .slide-content-option:not(.kahoot-preview-option) { background: rgba(91, 63, 214, .08); color: #1b1740; border: 1px solid rgba(91, 63, 214, .25); border-radius: 10px; }
+
+/* ---------- Live-Ansicht ---------- */
+html:root .live-overlay { background: var(--bg); color: var(--ink); }
+html:root .live-top, html:root .live-roster, html:root .live-sidebar, html:root .live-audience { background: var(--surface); border-color: var(--line); color: var(--ink); }
+html:root .live-content { background: var(--bg); }
+html:root .live-slide-frame > .slide-stage { border: 0; outline: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-lg); }
+html:root .live-chip { background: color-mix(in srgb, var(--mint) 18%, transparent); color: var(--mint); border: 0; border-radius: 999px; font-weight: 700; }
+html:root .live-chip.paused { background: color-mix(in srgb, var(--accent) 22%, transparent); color: #a76a00; }
+html:root[data-theme="dark"] .live-chip.paused { color: var(--accent); }
+html:root .live-chip.ended { background: var(--soft); color: var(--muted); }
+html:root .join-code, html:root .live-code { font-family: var(--font-display); letter-spacing: .12em; }
+html:root .review-card, html:root .live-ai-panel, html:root .live-ai-result, html:root .student-photo-panel, html:root .handwriting-result, html:root .ai-evaluation, html:root .local-chip, html:root .type-tip {
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius);
+}
+html:root .review-card blockquote { color: var(--ink); }
+html:root .live-inline-error { background: color-mix(in srgb, var(--rose) 14%, var(--surface)); color: var(--ink); border: 1px solid var(--rose); border-radius: 10px; }
+
+/* ---------- Toasts & Ladezustand ---------- */
+html:root .toast { background: var(--ink); color: var(--bg); border-radius: 14px; box-shadow: var(--shadow-lg); border: 0; }
+html:root .toast.error { background: #b3243d; color: #fff; }
+html:root .loading-screen { background: var(--bg); color: var(--ink); }
+html:root .spinner { border-color: var(--line-strong); border-top-color: var(--purple); }
+
+/* ---------- Responsiv ---------- */
+@media (max-width: 1100px) {
+  html:root:root:root .editor-shell .editor-body { grid-template-columns: 180px minmax(0, 1fr) 260px; }
+}
+@media (max-width: 800px) {
+  html:root .welcome-row { padding: 26px 22px; }
+  html:root:root:root .editor-shell { height: 100vh; }
+  html:root:root:root .editor-shell .editor-body { grid-template-columns: 96px minmax(0, 1fr); }
+  html:root:root:root .editor-shell .editor-quiz-status { left: 106px; right: 12px; }
+}
+
+/* ---------- Dunkler Editor (ersetzt den früheren erzwungenen Hell-Reset) ---------- */
+html:root[data-theme="dark"] .editor-shell .ai-sidebar { background: var(--surface); border-color: var(--line); color: var(--ink); }
+html:root[data-theme="dark"] .editor-shell .ai-sidebar-head, html:root[data-theme="dark"] .editor-shell .ai-sidebar-model, html:root[data-theme="dark"] .editor-shell .ai-compose { background: var(--surface); border-color: var(--line); }
+html:root[data-theme="dark"] .editor-shell .ai-message.user { background: var(--purple-soft); color: var(--ink); }
+html:root[data-theme="dark"] .editor-shell .ai-message.assistant { background: var(--surface-2); color: var(--ink); }
+html:root[data-theme="dark"] .editor-shell .ai-eyebrow, html:root[data-theme="dark"] .editor-shell .ai-message span { color: var(--purple); }
+html:root[data-theme="dark"] .editor-shell .ai-toggle { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--line-strong); }
+html:root[data-theme="dark"] .editor-shell .ai-toggle.is-active { background: var(--purple); color: var(--on-primary); }
+html:root[data-theme="dark"] .editor-shell .editor-topbar { border-top: 0; }
+html:root[data-theme="dark"] .editor-shell .rail-head, html:root[data-theme="dark"] .editor-shell .inspector-heading { background: var(--surface); border-color: var(--line); }
+html:root[data-theme="dark"] .editor-shell .rail-head .mini-icon { background: var(--purple); color: var(--on-primary); }
+html:root[data-theme="dark"] .editor-shell .slide-toolbar select { background: var(--purple-soft); color: var(--ink); border: 1px solid var(--line-strong); }
+html:root[data-theme="dark"] .editor-shell .slide-toolbar .icon-button { color: var(--muted); }
+html:root[data-theme="dark"] .editor-shell .editor-segmented button, html:root[data-theme="dark"] .editor-shell .editor-action-grid button { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+html:root[data-theme="dark"] .editor-shell .editor-segmented button[aria-pressed="true"] { background: var(--purple-soft); border-color: var(--purple); color: var(--purple); }
+html:root[data-theme="dark"] .editor-shell .editor-swatch { border: 1px solid var(--line-strong); }
+html:root[data-theme="dark"] .editor-shell .resize-handle { background: var(--purple); border: 2px solid var(--surface); }
+html:root[data-theme="dark"] .editor-shell .editor-template-grid button, html:root[data-theme="dark"] .editor-shell .editor-type-grid button { background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); }
+html:root[data-theme="dark"] .editor-shell .editor-template-grid button:hover, html:root[data-theme="dark"] .editor-shell .editor-type-grid button:hover { border-color: var(--purple); background: var(--purple-soft); }
+html:root[data-theme="dark"] .editor-shell .editor-template-grid strong, html:root[data-theme="dark"] .editor-shell .editor-type-grid strong, html:root[data-theme="dark"] .editor-shell .editor-dialog h2, html:root[data-theme="dark"] .editor-shell .editor-dialog h3 { color: var(--ink); }
+html:root[data-theme="dark"] .editor-shell .editor-template-grid small, html:root[data-theme="dark"] .editor-shell .editor-type-grid small, html:root[data-theme="dark"] .editor-shell .editor-dialog header p, html:root[data-theme="dark"] .editor-shell .editor-dialog h3 small, html:root[data-theme="dark"] .editor-shell .editor-type-group h4 { color: var(--muted); }
+html:root[data-theme="dark"] .editor-shell .editor-type-grid svg { color: var(--purple); }
+html:root[data-theme="dark"] .editor-shell .editor-template-art { background: var(--purple-soft); }
+html:root[data-theme="dark"] .editor-shell .preview-overlay { background: #0b0919; }
+html:root[data-theme="dark"] .editor-shell .element-dock button { background: transparent; }
+html:root[data-theme="dark"] .editor-shell .check-row, html:root[data-theme="dark"] .editor-shell .prop-label { color: var(--ink); }
+html:root[data-theme="dark"] .editor-shell .prop-label input, html:root[data-theme="dark"] .editor-shell .prop-label textarea, html:root[data-theme="dark"] .editor-shell .prop-label select { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-strong); }
+html:root[data-theme="dark"] .slide-thumb .thumb-canvas { box-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
+html:root[data-theme="dark"] .editor-shell :is(small, .editor-custom-color, .type-select-label, .thumb-sub, .thumb-type, .thumb-name, .quiz-options label > span, .media-upload-box small, .editor-hint, .stage-caption) { color: var(--muted); }
+html:root[data-theme="dark"] .editor-shell :is(legend, .quiz-options legend) { color: var(--ink); }
+html:root[data-theme="dark"] .editor-shell .thumb-name b { color: var(--purple); }
+html:root:root:root .editor-shell .editor-notice { bottom: auto; top: 78px; left: 50%; }
+html:root[data-theme="dark"] .editor-shell .icon-button { background: var(--surface-2); color: var(--ink); border-color: var(--line-strong); }
+html:root[data-theme="dark"] .editor-shell .stage-shell .slide-stage { outline-color: var(--line-strong); }
+
+/* ---------- Hinweise, Live-Karten, Rangliste (Tokens statt Flächen-Gelb) ---------- */
+html:root .notice { border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink); }
+html:root .notice.warning { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); color: var(--ink); }
+html:root .notice.error, html:root .live-toast.error, html:root .auth-error-float { background: color-mix(in srgb, var(--rose) 14%, var(--surface)); border: 1px solid var(--rose); color: var(--ink); border-radius: 12px; }
+html:root .live-top::before { background: linear-gradient(90deg, var(--purple), var(--cyan), var(--accent)); height: 3px; }
+html:root .live-overlay { background: var(--bg); }
+html:root .join-card { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+html:root .roster-answer.waiting { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--ink); }
+html:root .roster-avatar { color: #fff; }
+html:root .live-ranking-avatar { background: var(--purple-soft); color: var(--purple); }
+html:root .live-realtime i, html:root .live-status .dot { background: var(--mint); }
+html:root .live-mindmap-node { border-radius: 14px; box-shadow: var(--shadow); }
+
+/* ---------- Neue Werkzeuge: Ausrichten, Tastenkürzel, Sortierung ---------- */
+html:root .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+html:root .sort-select select { height: 43px; padding: 0 34px 0 14px; font-size: 13px; font-weight: 600; border-radius: 12px; }
+html:root .dash-actions { align-items: center; flex-wrap: wrap; }
+html:root .editor-align-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+html:root .editor-align-grid button { height: 36px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; transition: background .15s, border-color .15s, color .15s; }
+html:root .editor-align-grid button:hover { background: var(--purple-soft); border-color: var(--purple); color: var(--purple); }
+html:root .shortcuts-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; padding-bottom: 12px; }
+html:root .shortcuts-dialog header { display: flex; align-items: flex-start; justify-content: space-between; padding: 22px 24px 16px; }
+html:root .shortcuts-dialog h2 { margin: 4px 0 0; font-size: 22px; }
+html:root .shortcut-list { list-style: none; margin: 0; padding: 8px 24px 16px; display: grid; }
+html:root .shortcut-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+html:root .shortcut-list li:last-child { border-bottom: 0; }
+html:root .shortcut-list kbd { font: 600 12px var(--font-sans); background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 8px; padding: 4px 9px; white-space: nowrap; }
+html:root:root:root .editor-shell .editor-dialog { box-shadow: var(--shadow-lg); }
+
+/* ---------- Einstellungen, KI-Quiz, Code-Chips ---------- */
+html:root code, html:root kbd.code { background: var(--soft); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: .92em; }
+html:root .settings-symbol { background: var(--purple-soft); color: var(--purple); border-radius: 14px; }
+html:root[data-theme="dark"] .settings-symbol { background: var(--purple-soft); color: var(--purple); }
+html:root .settings-card-head > :last-child:not(.settings-symbol):not(div) { border-radius: 999px; }
+html:root .settings-footnote, html:root .security-note, html:root .quiz-generator-hint, html:root .key-last-updated { color: var(--muted); }
+html:root .quiz-question-card, html:root .quiz-results, html:root .quiz-empty-state { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); }
+html:root .quiz-empty-state { border-style: dashed; }
+html:root .quiz-option-letter { background: var(--purple-soft); color: var(--purple); border-radius: 8px; }
+html:root .notice.success { background: color-mix(in srgb, var(--mint) 14%, var(--surface)); border-color: var(--mint); color: var(--ink); }
+html:root .text-button { color: var(--purple); background: transparent; border: 0; font-weight: 700; }
+
+/* ---------- Deck-Karten im Folien-Dialog (hell & dunkel gleich lebendig) ---------- */
+html:root .editor-deck-card { border: 0; color: #fff; border-radius: 18px; box-shadow: none; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+html:root .editor-deck-card::before { border: 18px solid rgba(255, 255, 255, .16); }
+html:root .editor-deck-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+html:root .deck-aurora { background: linear-gradient(135deg, #5b36c9, #9d7ce9); }
+html:root .deck-tech { background: linear-gradient(135deg, #147ca8, #24a9c3); color: #eaffa8; }
+html:root .deck-book { background: linear-gradient(135deg, #c17a24, #e7a63b); color: #fff; }
+html:root[data-theme="dark"] .editor-template-art i { background: #9a85ff; }
+html:root[data-theme="dark"] .editor-template-art i:nth-child(3) { background: #ffc65c; }
+html:root[data-theme="dark"] .template-content, html:root[data-theme="dark"] .template-split, html:root[data-theme="dark"] .template-quote { background: var(--purple-soft); }
+
+/* ==========================================================================
+   FLACH & KLAR: keine Verläufe, Schatten, Unschärfe oder Bewegung als Dekor.
+   Nur Flächen, dünne Linien und ein Akzent.
+   ========================================================================== */
+html:root:root { --shadow: none; --shadow-lg: none; }
+html:root:root .app-header { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); }
+html:root:root :is(.brand-symbol, .button.primary, .button.primary:hover, .mini-slide, .presentation-card, .presentation-card:hover, .stat-card, .welcome-row, .welcome-row > .button, .welcome-row .button.primary, .editor-dialog, .editor-notice, .toast, .more-menu, .card-menu, .settings-card, .join-card, .live-slide-frame > .slide-stage, .editor-deck-card:hover, .editor-quiz-status, .slide-thumb .thumb-canvas) { box-shadow: none; }
+html:root:root :is(.presentation-card, .presentation-card:hover, .editor-deck-card:hover) { transform: none; }
+html:root:root .presentation-card:hover { border-color: var(--purple); }
+html:root:root .editor-shell .stage-shell .slide-stage { box-shadow: none; outline: 1px solid var(--line-strong); }
+html:root:root .editor-shell .stage-scroll { background: var(--bg); }
+html:root:root .editor-dialog-backdrop { backdrop-filter: none; background: rgba(14, 10, 40, .6); }
+html:root:root .brand-symbol { background: var(--purple); }
+html:root:root .button.primary { background: var(--purple); border-color: var(--purple); color: var(--on-primary); }
+html:root:root .button.primary:hover { background: var(--purple-dark); border-color: var(--purple-dark); }
+html:root[data-theme="dark"]:root .button.primary:hover { background: #b3a3ff; }
+html:root:root .welcome-row { background: var(--purple); border: 0; }
+html:root[data-theme="dark"]:root .welcome-row { background: #3b2f8f; }
+html:root:root .welcome-row::after { display: none; }
+html:root:root .welcome-row > .button, html:root:root .welcome-row .button.primary { background: #fff; color: #3b27a5; border: 0; }
+html:root:root .art-0 { background: #5b3fd6; }
+html:root:root .art-1 { background: #0fa5b5; }
+html:root:root .art-2 { background: #e2455f; }
+html:root:root .art-3 { background: #f5a524; }
+html:root:root .art-orbit { display: none; }
+html:root:root .slide-count { backdrop-filter: none; }
+html:root:root .deck-aurora { background: #5b3fd6; }
+html:root:root .deck-tech { background: #0f8fa3; }
+html:root:root .deck-book { background: #d98a1f; }
+html:root:root .editor-deck-card::before { display: none; }
+html:root:root .live-top::before { background: var(--purple); }
+html:root:root .slide-content-option.kahoot-preview-option { box-shadow: none; }
+html:root:root .editor-shell .editor-notice { background: var(--ink); color: var(--bg); }
+html:root:root :is(.stat-card, .presentation-card, .settings-card, .join-card, .editor-dialog) { border: 1px solid var(--line-strong); }
