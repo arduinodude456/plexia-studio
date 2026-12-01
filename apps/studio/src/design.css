@@ -441,3 +441,57 @@ html:root:root .live-top::before { background: var(--purple); }
 html:root:root .slide-content-option.kahoot-preview-option { box-shadow: none; }
 html:root:root .editor-shell .editor-notice { background: var(--ink); color: var(--bg); }
 html:root:root :is(.stat-card, .presentation-card, .settings-card, .join-card, .editor-dialog) { border: 1px solid var(--line-strong); }
+
+/* ---------- Editor viewport sizing & independent scrolling ----------
+   Keep the editor inside the browser viewport and let each tall side panel
+   scroll within its own column instead of clipping below the fold. */
+html:root:has(.editor-shell),
+html:root:has(.editor-shell) body,
+html:root:has(.editor-shell) #root {
+  height: 100%;
+  min-height: 0;
+}
+html:root:root:root .editor-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+html:root:root:root .editor-shell .editor-topbar {
+  flex: 0 0 auto;
+}
+html:root:root:root .editor-shell .editor-body {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+html:root:root:root .editor-shell .slide-rail,
+html:root:root:root .editor-shell .canvas-workspace,
+html:root:root:root .editor-shell .inspector {
+  min-height: 0;
+  height: auto;
+  overflow: hidden;
+}
+html:root:root:root .editor-shell .slide-rail,
+html:root:root:root .editor-shell .canvas-workspace,
+html:root:root:root .editor-shell .inspector {
+  display: flex;
+  flex-direction: column;
+}
+html:root:root:root .editor-shell .slide-list,
+html:root:root:root .editor-shell .inspector-content,
+html:root:root:root .editor-shell .stage-scroll {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html:root:root:root .editor-shell .slide-list {
+  overflow-x: hidden;
+}
+html:root:root:root .editor-shell .element-dock {
+  flex: 0 0 auto;
+}
