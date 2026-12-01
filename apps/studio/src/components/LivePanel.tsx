@@ -614,6 +614,10 @@ export function LivePanel({ presentation, onClose, onPrepareStart, onShareResult
     count: currentSlideResponses.filter((response) => choiceIndicesFor(response, currentOptions)?.includes(index)).length,
     correct: currentQuizKey?.correctIndices.includes(index),
   }));
+  const liveAnswerItems = currentSlideResponses.map((response) => ({
+    text: safeText(responseText(response), 320).trim() || (response.mediaPath ? "Bildantwort übermittelt" : "Antwort übermittelt"),
+    nickname: safeText(response.nickname, 24).trim() || "Teilnehmer",
+  })).filter((item) => item.text);
   const ideasByResponse = currentSlideResponses.flatMap((response) => ideasFor(response).map((idea) => ({ idea, nickname: safeText(response.nickname, 24).trim() || "Teilnehmer" })));
   const legacyFilter = presentation as Presentation & { wordFilter?: unknown; settings?: { wordFilter?: unknown } };
   const frequencyWords = wordFrequencies(currentSlideResponses, current?.content.wordFilter ?? legacyFilter.wordFilter ?? legacyFilter.settings?.wordFilter);
@@ -885,7 +889,7 @@ export function LivePanel({ presentation, onClose, onPrepareStart, onShareResult
                 {session.status !== "ended" && <button className="button danger-button small-button" onClick={() => void endSession()} disabled={ending || updatingSession}>{ending ? <LoaderCircle className="spin" size={14} /> : <Square size={14} />} {ending ? "Wird beendet…" : "Sitzung beenden"}</button>}
               </div>
             </div>
-            <div className="live-slide-frame">{current && <div key={`${session.id}-${current.id}`} className={`live-slide-transition ${slideDirection}`}><div className="live-stage-with-response-overlay"><SlideStage slide={current} backgroundImage={backgroundImage} preview /><LiveSlideOverlay slide={current} responseCount={currentSlideResponses.length} frequencyWords={frequencyWords} ideas={ideasByResponse} ranking={visibleRanking} showAvatars={presentation.participation?.avatarsEnabled === true} /></div></div>}</div>
+            <div className="live-slide-frame">{current && <div key={`${session.id}-${current.id}`} className={`live-slide-transition ${slideDirection}`}><div className="live-stage-with-response-overlay"><SlideStage slide={current} backgroundImage={backgroundImage} preview /><LiveSlideOverlay slide={current} responseCount={currentSlideResponses.length} frequencyWords={frequencyWords} ideas={ideasByResponse} answers={liveAnswerItems} optionCounts={optionCounts} ranking={visibleRanking} showAvatars={presentation.participation?.avatarsEnabled === true} /></div></div>}</div>
             <div className="live-slide-nav" aria-label="Foliennavigation">
               <button className="button secondary" disabled={currentIndex <= 0 || session.status === "ended" || updatingSession} onClick={() => void patch({ currentSlideIndex: currentIndex - 1 })}>← Zurück</button>
               <span>Folie <b>{currentIndex + 1}</b> / {presentation.slides.length}</span>
@@ -1076,7 +1080,7 @@ export function LivePanel({ presentation, onClose, onPrepareStart, onShareResult
 
       {isFullscreen && session && <main className={`live-present-mode${isNativeFullscreen ? "" : " is-css-fallback"}`} aria-label="Präsentationsmodus. Mit Escape verlassen.">
         <div className="live-present-stage">
-          {current && <div key={`${session.id}-${current.id}`} className={`live-slide-transition ${slideDirection}`}><div className="live-stage-with-response-overlay"><SlideStage slide={current} backgroundImage={backgroundImage} preview disableEmbeddedInteraction={!isNativeFullscreen} /><LiveSlideOverlay slide={current} responseCount={currentSlideResponses.length} frequencyWords={frequencyWords} ideas={ideasByResponse} ranking={visibleRanking} showAvatars={presentation.participation?.avatarsEnabled === true} /></div></div>}
+          {current && <div key={`${session.id}-${current.id}`} className={`live-slide-transition ${slideDirection}`}><div className="live-stage-with-response-overlay"><SlideStage slide={current} backgroundImage={backgroundImage} preview disableEmbeddedInteraction={!isNativeFullscreen} /><LiveSlideOverlay slide={current} responseCount={currentSlideResponses.length} frequencyWords={frequencyWords} ideas={ideasByResponse} answers={liveAnswerItems} optionCounts={optionCounts} ranking={visibleRanking} showAvatars={presentation.participation?.avatarsEnabled === true} /></div></div>}
         </div>
         <nav className="live-present-nav" aria-label="Foliennavigation im Vollbild">
           <button type="button" className="button secondary" disabled={currentIndex <= 0 || session.status === "ended" || updatingSession || ending} onClick={() => void patch({ currentSlideIndex: currentIndex - 1 })}>← Zurück</button>

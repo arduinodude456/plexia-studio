@@ -10,6 +10,17 @@ interface IdeaNode {
   nickname: string;
 }
 
+interface LiveAnswer {
+  text: string;
+  nickname: string;
+}
+
+interface OptionSummary {
+  label: string;
+  count: number;
+  correct?: boolean;
+}
+
 export interface RankingEntry {
   nickname: string;
   avatar: string;
@@ -21,6 +32,8 @@ interface Props {
   responseCount: number;
   frequencyWords: FrequencyWord[];
   ideas: IdeaNode[];
+  answers: LiveAnswer[];
+  optionCounts: OptionSummary[];
   ranking?: { rows: RankingEntry[]; loading: boolean; error: boolean };
   showAvatars?: boolean;
 }
@@ -46,7 +59,7 @@ function safeLabel(value: unknown, fallback: string): string {
   return typeof value === "string" && value.trim() ? value.trim().slice(0, 120) : fallback;
 }
 
-export function LiveSlideOverlay({ slide, responseCount, frequencyWords, ideas, ranking, showAvatars = false }: Props) {
+export function LiveSlideOverlay({ slide, responseCount, frequencyWords, ideas, answers, optionCounts, ranking, showAvatars = false }: Props) {
   if (slide.type === "results") return (
     <div className="live-slide-response-overlay live-slide-response-results" aria-live="polite">
       <div className="live-slide-response-badge"><i /> Quiz-Rangliste · pseudonym</div>
@@ -71,6 +84,38 @@ export function LiveSlideOverlay({ slide, responseCount, frequencyWords, ideas, 
       </div>
     </div>
   );
+  if (["free_text", "worksheet", "photo_task", "brainstorm"].includes(slide.type)) {
+    const title = slide.type === "free_text" ? "Live-Antworten" : slide.type === "worksheet" ? "Arbeitsblatt-Antworten" : slide.type === "photo_task" ? "Eingereichte Antworten" : "Ideen aus der Klasse";
+    return (
+      <div className="live-slide-response-overlay live-slide-response-answers" aria-live="polite">
+        <div className="live-slide-response-badge"><i /> {title} · {responseCount} {responseCount === 1 ? "Antwort" : "Antworten"}</div>
+        <div className="live-answers-canvas">
+          {answers.length ? answers.slice(-10).map((answer, index) => (
+            <article className="live-answer-card" key={`${answer.nickname}-${index}-${answer.text}`}>
+              <span className="live-answer-index">{index + 1}</span>
+              <p>{answer.text}</p>
+              <small>{answer.nickname}</small>
+            </article>
+          )) : <div className="live-slide-response-empty">Die ersten Schülerantworten erscheinen hier live.</div>}
+        </div>
+      </div>
+    );
+  }
+  if (slide.type === "multiple_choice" || slide.type === "poll") {
+    return (
+      <div className="live-slide-response-overlay live-slide-response-options" aria-live="polite">
+        <div className="live-slide-response-badge"><i /> Live-Auswertung · {responseCount} {responseCount === 1 ? "Antwort" : "Antworten"}</div>
+        <div className="live-options-canvas">
+          {optionCounts.length ? optionCounts.map((option) => (
+            <div className="live-option-row" key={option.label}>
+              <div><strong>{option.label}</strong><span>{option.count} · {responseCount ? Math.round(option.count / responseCount * 100) : 0}%</span></div>
+              <i><b style={{ width: `${responseCount ? option.count / responseCount * 100 : 0}%` }} /></i>
+            </div>
+          )) : <div className="live-slide-response-empty">Noch keine Auswahloptionen vorhanden.</div>}
+        </div>
+      </div>
+    );
+  }
   if (slide.type !== "wordcloud" && slide.type !== "mindmap") return null;
 
   const title = slide.type === "wordcloud" ? "Live-Wortwolke" : "Gemeinsame Mindmap";

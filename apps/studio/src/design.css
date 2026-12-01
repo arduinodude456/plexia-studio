@@ -495,3 +495,130 @@ html:root:root:root .editor-shell .slide-list {
 html:root:root:root .editor-shell .element-dock {
   flex: 0 0 auto;
 }
+
+/* ---------- Live responses on the presented slide ---------- */
+html:root:root:root .live-slide-response-answers,
+html:root:root:root .live-slide-response-options {
+  inset: 36% 4% 4%;
+}
+html:root:root:root .live-answers-canvas,
+html:root:root:root .live-options-canvas {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  overflow: auto;
+  padding: clamp(10px, 1.5vw, 20px);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 8px 24px rgba(53, 35, 118, .14);
+  pointer-events: auto;
+}
+html:root:root:root .live-answer-card {
+  position: relative;
+  min-width: 0;
+  padding: 9px 12px 9px 38px;
+  border: 1px solid #e4d8f2;
+  border-radius: 12px;
+  background: #fff;
+  color: #352376;
+}
+html:root:root:root .live-answer-card p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: clamp(10px, 1.2vw, 17px);
+  line-height: 1.35;
+}
+html:root:root:root .live-answer-card small {
+  display: block;
+  margin-top: 4px;
+  color: #766b91;
+  font-size: clamp(8px, .75vw, 11px);
+}
+html:root:root:root .live-answer-index {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffc952;
+  color: #352376;
+  font-size: 10px;
+  font-weight: 800;
+}
+html:root:root:root .live-option-row > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #352376;
+  font-size: clamp(9px, 1vw, 14px);
+}
+html:root:root:root .live-option-row > div span { white-space: nowrap; font-weight: 700; }
+html:root:root:root .live-option-row > i {
+  display: block;
+  height: 10px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eee7f7;
+}
+html:root:root:root .live-option-row > i b {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: #5638bd;
+  transition: width .25s ease;
+}
+
+/* ---------- PLEXIA brand palette: purple and ochre ---------- */
+html:root:root {
+  --bg: #fbf9ff;
+  --surface: #fff;
+  --surface-2: #fffaf0;
+  --soft: #f1eaff;
+  --ink: #352376;
+  --muted: #70658d;
+  --line: #e5daf1;
+  --line-strong: #cdb8e8;
+  --purple: #5638bd;
+  --purple-dark: #352376;
+  --purple-soft: #eee6ff;
+  --accent: #ffc952;
+  --cyan: #5638bd;
+  --mint: #5638bd;
+  --rose: #d79520;
+  --on-primary: #fff;
+  --focus: #5638bd;
+}
+html:root:root .brand-symbol,
+html:root:root .button.primary,
+html:root:root .live-top { background: #5638bd; }
+html:root:root .brand-symbol { box-shadow: 0 4px 12px rgba(86, 56, 189, .28); }
+html:root:root .button.primary { border-color: #5638bd; box-shadow: 0 6px 16px rgba(86, 56, 189, .24); }
+html:root:root .button.primary:hover { background: #352376; }
+html:root:root .nav-link.active { color: #5638bd; background: #eee6ff; }
+html:root:root .welcome-row { background: linear-gradient(135deg, #5638bd 0%, #352376 100%); }
+html:root:root .welcome-row .eyebrow { color: #ffc952; }
+html:root:root .wave { background: #ffc952; color: #352376; }
+html:root:root .live-top::before { background: #ffc952; }
+html:root:root .join-card { background: #ffc952; }
+html:root:root .live-chip.paused { background: #ffc952; color: #352376; }
+html:root:root .live-chip.live .dot,
+html:root:root .live-realtime.connected i { background: #ffc952; }
+html:root:root .editor-shell .editor-topbar { border-top-color: #5638bd; }
+html:root:root .editor-shell .slide-thumb.active { background: #eee6ff; }
+html:root:root .editor-shell .slide-thumb.active .thumb-canvas { border-color: #5638bd; }
+html:root:root .editor-shell .add-slide-rail:hover,
+html:root:root .editor-shell .element-dock button:hover { background: #fff4d5; color: #5638bd; }
+html:root:root .live-slide-response-badge { color: #5638bd; border-color: #ffc952; }
+html:root:root .live-slide-response-badge i { background: #ffc952; }
+@media (max-width: 600px) {
+  html:root:root:root .live-slide-response-answers,
+  html:root:root:root .live-slide-response-options { inset: 39% 3% 3%; }
+}
