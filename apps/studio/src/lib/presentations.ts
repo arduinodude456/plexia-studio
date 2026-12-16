@@ -149,7 +149,7 @@ export function validateCloudMediaReferences(presentation: Presentation): void {
 /** Missing and explicit empty keys both mean no grading; only null/absent is legacy. */
 export function quizKeyProblem(presentation: Presentation, keys: PrivateQuizKey[]): { slideId: string; message: string } | null {
   for (const [index, slide] of presentation.slides.entries()) {
-    if (slide.type !== "multiple_choice") continue;
+    if (slide.type !== "multiple_choice" || ["type", "slider", "puzzle", "pin"].includes(String(slide.content.quizKind))) continue;
     const matches = keys.filter(key => key.slideId === slide.id);
     const indices = matches[0]?.correctIndices;
     const options = slide.content.options;
