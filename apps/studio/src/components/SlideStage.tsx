@@ -112,6 +112,15 @@ function SlideContentPreview({ slide, disableEmbeddedInteraction }: { slide: Ple
     {content.body && <p className="slide-content-body">{content.body}</p>}
     {slide.type === "video" && typeof content.videoUrl === "string" && content.videoUrl && <div className="slide-content-video"><VideoContent source={content.videoUrl} disableEmbeddedInteraction={disableEmbeddedInteraction}/></div>}
   </>;
+  const kind = slide.type === "multiple_choice" ? String(content.quizKind ?? "") : "";
+  if (["type", "slider", "puzzle", "pin"].includes(kind)) return <div className="slide-content-preview">
+    <span className="slide-content-type">QUIZ</span>
+    {prompt && <p className="slide-content-prompt">{prompt}</p>}
+    {kind === "type" && <div className="slide-content-input-placeholder">Antwort eintippen …</div>}
+    {kind === "slider" && <div className="kind-preview-slider"><span>{Number(content.min ?? 0)}</span><i /><span>{Number(content.max ?? 100)}</span></div>}
+    {kind === "puzzle" && <div className="slide-content-options">{options.map((o, i) => <div className="slide-content-input-placeholder" key={i}>↕ {o}</div>)}</div>}
+    {kind === "pin" && (content.pinImage ? <img className="kind-preview-pin" src={String(content.pinImage)} alt="Bild für den Pin" /> : <div className="slide-content-input-placeholder">📍 Noch kein Bild gewählt</div>)}
+  </div>;
   return <div className={`slide-content-preview preview-${slide.type}`}>
     <span className="slide-content-type">{slide.type === "multiple_choice" ? "QUIZ" : slide.type === "poll" ? "UMFRAGE" : slide.type === "group_work" ? "GRUPPENARBEIT" : "AKTIVITÄT"}</span>
     {prompt && <p className="slide-content-prompt">{prompt}</p>}

@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { requireSupabase } from "@plexia/shared";
 
 type Content = Record<string, unknown>;
-const kinds = [["", "Multiple Choice"], ["truefalse", "Richtig/Falsch"], ["type", "Tippantwort"], ["slider", "Schieberegler"], ["puzzle", "Puzzle (Reihenfolge)"], ["pin", "Pin setzen"]];
-const hints: Record<string, string> = { type: "Gültige Antworten, eine pro Zeile", slider: "Richtiger Wert, Toleranz (z. B. 50, 5)", puzzle: "Teile in richtiger Reihenfolge, eins pro Zeile", pin: "Zielpunkt in Prozent: x, y, Radius (z. B. 40, 60, 8)" };
+const kinds = [["", "Auswahl", "Antworten antippen"], ["truefalse", "Richtig/Falsch", "Zwei Knöpfe"], ["type", "Tippen", "Antwort schreiben"], ["slider", "Regler", "Zahl schätzen"], ["puzzle", "Puzzle", "Reihenfolge ordnen"], ["pin", "Pin", "Stelle im Bild"]];
+const hints: Record<string, string> = { type: "Welche Antworten zählen? Eine pro Zeile.", slider: "Richtige Zahl und erlaubte Abweichung, mit Komma: 50, 5", puzzle: "Schreib die Teile in der richtigen Reihenfolge, eins pro Zeile.", pin: "Tippe unten im Bild auf die richtige Stelle." };
 
 function shuffle(items: string[]) {
   const a = [...items];
@@ -30,7 +30,7 @@ export function QuizKindPanel({ presentationId, slideId, content, onPatch }: { p
 
   async function choose(next: string) {
     if (!hints[next]) await table().delete().eq("presentation_id", presentationId).eq("slide_id", slideId);
-    onPatch({ quizKind: next || undefined, ...(next === "truefalse" ? { options: ["Richtig", "Falsch"], allowMultiple: false } : {}) });
+    onPatch({ quizKind: next || undefined, ...(next === "truefalse" ? { options: ["Richtig", "Falsch"], allowMultiple: false } : kind === "truefalse" || kind === "puzzle" ? { options: ["Antwort A", "Antwort B", "Antwort C"] } : {}) });
   }
   async function save() {
     const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
@@ -42,10 +42,19 @@ export function QuizKindPanel({ presentationId, slideId, content, onPatch }: { p
     if (!error && kind === "puzzle") onPatch({ options: shuffle(lines) });
     setStatus(error ? `Nicht gespeichert: ${error.message}` : "Lösung gespeichert.");
   }
-  return <div>
-    <label>Fragetyp<select value={kind} onChange={(e) => void choose(e.target.value)}>{kinds.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-    {kind === "slider" && <>{["min", "max"].map((f) => <label key={f}>{f === "min" ? "Minimum" : "Maximum"}<input type="number" value={Number(content[f] ?? (f === "min" ? 0 : 100))} onChange={(e) => onPatch({ [f]: Number(e.target.value) })} /></label>)}</>}
-    {kind === "pin" && <label>Bild-Adresse (https)<input value={String(content.pinImage ?? "")} onChange={(e) => onPatch({ pinImage: e.target.value })} /></label>}
-    {hints[kind] && <><label>{hints[kind]}<textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} /></label><button type="button" className="button secondary" onClick={() => void save()}>Lösung speichern</button><small role="status">{status}</small></>}
+  const [x, y, radius = 8] = text.split(",").map(Number);
+  return <div className="kind-panel">
+    <strong>Fragetyp</strong>
+    <div className="kind-grid">{kinds.map(([v, l, d]) => <button type="button" key={v} aria-pressed={kind === v} onClick={() => { if (v !== kind) void choose(v); }}><b>{l}</b><small>{d}</small></button>)}</div>
+    {kind === "slider" && <div className="kind-row">{["min", "max"].map((f) => <label key={f}>{f === "min" ? "Von" : "Bis"}<input type="number" value={Number(content[f] ?? (f === "min" ? 0 : 100))} onChange={(e) => onPatch({ [f]: Number(e.target.value) })} /></label>)}</div>}
+    {kind === "pin" && <label>Bild-Adresse (https)<input type="url" placeholder="https://…" value={String(content.pinImage ?? "")} onChange={(e) => onPatch({ pinImage: e.target.value })} /></label>}
+    {hints[kind] && <>
+      <p>{hints[kind]}</p>
+      {kind === "pin" ? Boolean(content.pinImage) && <div className="kind-pin"><img src={String(content.pinImage)} alt="Richtige Stelle antippen" onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); setText(`${Math.round((e.clientX - b.left) / b.width * 100)}, ${Math.round((e.clientY - b.top) / b.height * 100)}, 8`); setStatus("Noch nicht gespeichert."); }} />{text && <i style={{ left: `${x}%`, top: `${y}%`, width: `${radius * 2}%` }} />}</div>
+        : <textarea aria-label="Lösung" rows={kind === "slider" ? 1 : 4} value={text} onChange={(e) => { setText(e.target.value); setStatus("Noch nicht gespeichert."); }} />}
+      <button type="button" className="kind-save" onClick={() => void save()}>Lösung speichern</button>
+      <small role="status">{status}</small>
+    </>}
+    {(kind === "" || kind === "truefalse") && <p>Markiere darunter die richtige Antwort.</p>}
   </div>;
 }
