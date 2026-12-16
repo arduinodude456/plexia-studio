@@ -1104,3 +1104,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .kind-preview-slider i { flex: 1; height: 8px; border-radius: 8px; background: var(--purple); }
 .live-sidebar > * { flex: 0 0 auto; }
 .live-overlay .live-content:not(.live-present-mode) .live-slide-response-answers { position: static; margin-top: 12px; }
+
+.quick-quiz { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 12px 12px; }
+.quick-quiz button { padding: 8px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-weight: 700; font-size: 12px; cursor: pointer; }
+.quick-quiz button:hover { border-color: var(--purple); }
