@@ -25,6 +25,8 @@ export interface RankingEntry {
   nickname: string;
   avatar: string;
   correctCount: number;
+  points: number;
+  streak: number;
 }
 
 interface Props {
@@ -75,7 +77,7 @@ export function LiveSlideOverlay({ slide, responseCount, frequencyWords, ideas, 
                   <span className="live-ranking-place">{index + 1}.</span>
                   <span className="live-ranking-avatar" role={avatar ? "img" : undefined} aria-label={avatar ? `Avatar ${avatar.label}` : undefined} aria-hidden={avatar ? undefined : true}>{avatar?.emoji || row.nickname.charAt(0).toLocaleUpperCase("de")}</span>
                   <strong>{row.nickname}</strong>
-                  <span>{row.correctCount} richtig</span>
+                  <span>{row.points.toLocaleString("de-DE")} Punkte{row.streak > 1 ? ` 🔥${row.streak}` : ""} · {row.correctCount} richtig</span>
                 </li>;
               })}
             </ol>

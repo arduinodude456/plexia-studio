@@ -1,3 +1,4 @@
+import { QuizMusic } from "./QuizMusic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity,
@@ -651,8 +652,8 @@ export function LivePanel({ presentation, onClose, onPrepareStart, onShareResult
           if (!nickname || !Number.isFinite(count) || count < 0) return [];
           // Avatars are displayed as text only, never fetched as external URLs.
           const avatar = safeText(row.avatar, 16).replace(/[\u0000-\u001f\u007f]/g, "").trim();
-          return [{ nickname, avatar: /[:/\\]/.test(avatar) ? "" : avatar, correctCount: Math.trunc(count) }];
-        }).sort((a: RankingEntry, b: RankingEntry) => b.correctCount - a.correctCount);
+          return [{ nickname, avatar: /[:/\\]/.test(avatar) ? "" : avatar, correctCount: Math.trunc(count), points: Number(row.points) || 0, streak: Number(row.streak) || 0 }];
+        }).sort((a: RankingEntry, b: RankingEntry) => b.points - a.points);
         setRanking({ sessionId, slideId, rows, loading: false, error: false });
       } catch {
         if (active) setRanking({ sessionId, slideId, rows: [], loading: false, error: true });
@@ -897,6 +898,7 @@ export function LivePanel({ presentation, onClose, onPrepareStart, onShareResult
             </div>
             <div className="activity-control">
               <div className="activity-title"><Activity size={18} /><div><strong>Interaktion</strong><small>{session.activityStatus === "running" ? "Aktivität läuft" : "Aktivität pausiert oder wartet"}</small>{timed && <small role="timer" title="Frist und Uhrzeit werden vom Server abgeglichen; die Anzeige kann sich durch Netzwerklaufzeit geringfügig unterscheiden.">{timerLabel}: {timeText}{realtimeDisconnected ? " · Verbindung prüfen" : ""}</small>}</div></div>
+              <QuizMusic playing={session.status === "live" && session.activityStatus === "running"} />
               <button className={`button ${session.activityStatus === "running" ? "secondary" : "mint-button"}`} disabled={session.status === "ended" || updatingSession || ending} onClick={() => void patch({ activityStatus: session.activityStatus === "running" ? "paused" : "running" })}>{session.activityStatus === "running" ? <><CirclePause size={16} /> Aktivität pausieren</> : <><CirclePlay size={16} /> Aktivität starten</>}</button>
             </div>
           </section>
