@@ -46,6 +46,8 @@ import {
 import { SlideStage } from "./SlideStage";
 import { LiveSlideOverlay, type RankingEntry } from "./LiveSlideOverlay";
 import "./LivePanel.css";
+import { DrawingStage } from "./DrawingStage";
+import { KahootReveal } from "./KahootReveal";
 
 interface Props {
   presentation: Presentation;
@@ -238,6 +240,11 @@ export function LivePanel({ presentation, onClose, onPrepareStart, onShareResult
   const sharingResultsLock = useRef(false);
   const [shareNotice, setShareNotice] = useState("");
   const [ranking, setRanking] = useState<{ sessionId: string; slideId: string; rows: RankingEntry[]; loading: boolean; error: boolean } | null>(null);
+
+  const [reveal, setReveal] = useState<string | null>(null);
+  const revealed = useRef(new Set<string>());
+  const pausedByReveal = useRef(false);
+  const previousRanking = useRef(new Map<string, { points: number; place: number }>());
 
   useEffect(() => {
     let active = true;
@@ -629,6 +636,42 @@ export function LivePanel({ presentation, onClose, onPrepareStart, onShareResult
   const assignedGroups = assignment ? [...new Set(Object.values(assignment))].sort((a, b) => a - b) : [];
   const realtimeDisconnected = !isOnline || ["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(realtimeStatus);
 
+  const isQuestionSlide = current?.type === "multiple_choice" || current?.type === "drawing";
+  const revealKey = `${session?.id}|${current?.id}`;
+  const isLastSlide = currentIndex >= presentation.slides.length - 1;
+
+  function openReveal() {
+    if (!session || !current || session.status === "ended") return;
+    revealed.current.add(revealKey);
+    setReveal(revealKey);
+    // Nach der Auflösung darf niemand mehr antworten.
+    if (current.type === "multiple_choice" && session.status === "live" && session.activityStatus === "running") {
+      pausedByReveal.current = true;
+      void patch({ activityStatus: "paused" });
+    }
+  }
+  function goTo(index: number) {
+    setReveal(null);
+    const resume = pausedByReveal.current;
+    pausedByReveal.current = false;
+    void patch({ currentSlideIndex: index, ...(resume ? { activityStatus: "running" as const } : {}) });
+  }
+  function goNext() {
+    if (isQuestionSlide && session?.activityStatus !== "idle" && !revealed.current.has(revealKey)) openReveal();
+    else if (!isLastSlide) goTo(currentIndex + 1);
+  }
+  function closeReveal() {
+    setReveal(null);
+    if (pausedByReveal.current) { pausedByReveal.current = false; void patch({ activityStatus: "running" }); }
+  }
+
+  // Wie bei Kahoot: Zeit um oder alle haben geantwortet -> Ergebnisse automatisch zeigen.
+  const everyoneAnswered = participants.length > 0 && currentSlideResponses.length >= participants.length;
+  const autoReveal = current?.type === "multiple_choice" && runningTimer && (remainingSeconds === 0 || everyoneAnswered);
+  useEffect(() => {
+    if (autoReveal && !updatingSession && !revealed.current.has(revealKey)) openReveal();
+  }, [autoReveal, updatingSession, revealKey]);
+
   useEffect(() => {
     if (!session?.id || current?.type !== "results" || !supabase) return;
     const client = supabase;
@@ -689,14 +732,14 @@ export function LivePanel({ presentation, onClose, onPrepareStart, onShareResult
       if (event.key === "ArrowLeft" && currentIndex > 0) {
         event.preventDefault();
         void patch({ currentSlideIndex: currentIndex - 1 });
-      } else if (event.key === "ArrowRight" && currentIndex < presentation.slides.length - 1) {
+      } else if (event.key === "ArrowRight" && !reveal) {
         event.preventDefault();
-        void patch({ currentSlideIndex: currentIndex + 1 });
+        goNext();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [session, currentIndex, presentation.slides.length, ending, exitPresentation]);
+  }, [session, currentIndex, presentation.slides.length, ending, exitPresentation, reveal]);
 
   async function assignGroups() {
     if (!session || !current || !supabase) return;
@@ -890,11 +933,11 @@ export function LivePanel({ presentation, onClose, onPrepareStart, onShareResult
                 {session.status !== "ended" && <button className="button danger-button small-button" onClick={() => void endSession()} disabled={ending || updatingSession}>{ending ? <LoaderCircle className="spin" size={14} /> : <Square size={14} />} {ending ? "Wird beendet…" : "Sitzung beenden"}</button>}
               </div>
             </div>
-            <div className="live-slide-frame">{current && <div key={`${session.id}-${current.id}`} className={`live-slide-transition ${slideDirection}`}><div className={`live-stage-with-response-overlay${["standard", "video"].includes(current.type) ? "" : ` live-stacked stacked-${current.type}`}${current.elements.length ? " has-elements" : ""}`}><SlideStage slide={current} backgroundImage={backgroundImage} preview /><LiveSlideOverlay slide={current} responseCount={currentSlideResponses.length} frequencyWords={frequencyWords} ideas={ideasByResponse} answers={liveAnswerItems} optionCounts={optionCounts} ranking={visibleRanking} showAvatars={presentation.participation?.avatarsEnabled === true} /></div></div>}</div>
+            <div className="live-slide-frame">{current && <div key={`${session.id}-${current.id}`} className={`live-slide-transition ${slideDirection}`}><div className={`live-stage-with-response-overlay${["standard", "video"].includes(current.type) ? "" : ` live-stacked stacked-${current.type}`}${current.elements.length ? " has-elements" : ""}`}><SlideStage slide={current} backgroundImage={backgroundImage} preview />{current.type === "drawing" ? <DrawingStage sessionId={session.id} slideId={current.id} prompt={safeText(current.content.prompt, 200)} running={session.status === "live" && session.activityStatus === "running"} /> : <LiveSlideOverlay slide={current} responseCount={currentSlideResponses.length} frequencyWords={frequencyWords} ideas={ideasByResponse} answers={liveAnswerItems} optionCounts={optionCounts} ranking={visibleRanking} showAvatars={presentation.participation?.avatarsEnabled === true} />}</div></div>}</div>
             <div className="live-slide-nav" aria-label="Foliennavigation">
               <button className="button secondary" disabled={currentIndex <= 0 || session.status === "ended" || updatingSession} onClick={() => void patch({ currentSlideIndex: currentIndex - 1 })}>← Zurück</button>
               <span>Folie <b>{currentIndex + 1}</b> / {presentation.slides.length}</span>
-              <button className="button primary" disabled={currentIndex >= presentation.slides.length - 1 || session.status === "ended" || updatingSession} onClick={() => void patch({ currentSlideIndex: currentIndex + 1 })}>Weiter →</button>
+              <button className="button primary" disabled={(isLastSlide && !isQuestionSlide) || session.status === "ended" || updatingSession} onClick={goNext}>{isQuestionSlide && !revealed.current.has(revealKey) ? "Ergebnisse →" : "Weiter →"}</button>
             </div>
             <div className="activity-control">
               <div className="activity-title"><Activity size={18} /><div><strong>Interaktion</strong><small>{session.activityStatus === "running" ? "Aktivität läuft" : "Aktivität pausiert oder wartet"}</small>{timed && <small role="timer" title="Frist und Uhrzeit werden vom Server abgeglichen; die Anzeige kann sich durch Netzwerklaufzeit geringfügig unterscheiden.">{timerLabel}: {timeText}{realtimeDisconnected ? " · Verbindung prüfen" : ""}</small>}</div></div>
@@ -1082,13 +1125,18 @@ export function LivePanel({ presentation, onClose, onPrepareStart, onShareResult
 
       {isFullscreen && session && <main className={`live-present-mode${isNativeFullscreen ? "" : " is-css-fallback"}`} aria-label="Präsentationsmodus. Mit Escape verlassen.">
         <div className="live-present-stage">
-          {current && <div key={`${session.id}-${current.id}`} className={`live-slide-transition ${slideDirection}`}><div className={`live-stage-with-response-overlay${["standard", "video"].includes(current.type) ? "" : ` live-stacked stacked-${current.type}`}${current.elements.length ? " has-elements" : ""}`}><SlideStage slide={current} backgroundImage={backgroundImage} preview disableEmbeddedInteraction={!isNativeFullscreen} /><LiveSlideOverlay slide={current} responseCount={currentSlideResponses.length} frequencyWords={frequencyWords} ideas={ideasByResponse} answers={liveAnswerItems} optionCounts={optionCounts} ranking={visibleRanking} showAvatars={presentation.participation?.avatarsEnabled === true} /></div></div>}
+          {current && <div key={`${session.id}-${current.id}`} className={`live-slide-transition ${slideDirection}`}><div className={`live-stage-with-response-overlay${["standard", "video"].includes(current.type) ? "" : ` live-stacked stacked-${current.type}`}${current.elements.length ? " has-elements" : ""}`}><SlideStage slide={current} backgroundImage={backgroundImage} preview disableEmbeddedInteraction={!isNativeFullscreen} />{current.type === "drawing" ? <DrawingStage sessionId={session.id} slideId={current.id} prompt={safeText(current.content.prompt, 200)} running={session.status === "live" && session.activityStatus === "running"} /> : <LiveSlideOverlay slide={current} responseCount={currentSlideResponses.length} frequencyWords={frequencyWords} ideas={ideasByResponse} answers={liveAnswerItems} optionCounts={optionCounts} ranking={visibleRanking} showAvatars={presentation.participation?.avatarsEnabled === true} />}</div></div>}
         </div>
         <nav className="live-present-nav" aria-label="Foliennavigation im Vollbild">
           <button type="button" className="button secondary" disabled={currentIndex <= 0 || session.status === "ended" || updatingSession || ending} onClick={() => void patch({ currentSlideIndex: currentIndex - 1 })}>← Zurück</button>
-          <button type="button" className="button primary" disabled={currentIndex >= presentation.slides.length - 1 || session.status === "ended" || updatingSession || ending} onClick={() => void patch({ currentSlideIndex: currentIndex + 1 })}>Weiter →</button>
+          <button type="button" className="button primary" disabled={(isLastSlide && !isQuestionSlide) || session.status === "ended" || updatingSession || ending} onClick={goNext}>{isQuestionSlide && !revealed.current.has(revealKey) ? "Ergebnisse →" : "Weiter →"}</button>
         </nav>
       </main>}
+
+      {session && current && reveal === revealKey && session.status !== "ended" && <KahootReveal key={revealKey} sessionId={session.id} presentationId={presentation.id} slideId={current.id}
+        drawing={current.type === "drawing"} quizKind={String(current.content.quizKind ?? "")} question={safeText(current.content.question, 300) || current.title}
+        options={optionCounts} answered={currentSlideResponses.length} previous={previousRanking.current}
+        nextLabel={isLastSlide ? "Fertig" : "Nächste Folie →"} onNext={() => isLastSlide ? closeReveal() : goTo(currentIndex + 1)} onClose={closeReveal} />}
 
       {error && !isFullscreen && <div className="live-toast error">{error}<button onClick={() => setError("")}><X size={14} /></button></div>}
       {notice && !isFullscreen && <div className="live-toast success">{notice}<button onClick={() => setNotice("")}><X size={14} /></button></div>}

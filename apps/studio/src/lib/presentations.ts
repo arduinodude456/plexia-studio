@@ -412,7 +412,7 @@ function normalizePresentation(value: unknown): { presentation: Presentation; re
   const safeSlides: PlexiaSlide[] = slidesRaw.map((rawSlide: unknown, slideIndex: number) => {
     if (!isObject(rawSlide) || !Array.isArray(rawSlide.elements) || !isObject(rawSlide.content)) throw new Error(`Folie ${slideIndex + 1} ist fehlerhaft.`);
     const slide = rawSlide as Record<string, unknown>;
-    const allowedTypes = new Set(["standard", "video", "multiple_choice", "free_text", "worksheet", "photo_task", "mindmap", "brainstorm", "wordcloud", "poll", "group_work", "results"]);
+    const allowedTypes = new Set(["standard", "video", "multiple_choice", "free_text", "worksheet", "photo_task", "mindmap", "brainstorm", "wordcloud", "poll", "group_work", "results", "drawing"]);
     if (typeof slide.title !== "string" || typeof slide.background !== "string" || typeof slide.createdAt !== "string" || typeof slide.type !== "string" || !allowedTypes.has(slide.type)) throw new Error(`Folie ${slideIndex + 1} hat ungültige Pflichtfelder.`);
     const elements = slide.elements as unknown[];
     if (elements.length > MAX_ELEMENTS) throw new Error("Eine Folie enthält zu viele Elemente.");
